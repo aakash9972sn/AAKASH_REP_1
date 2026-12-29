@@ -1,0 +1,23 @@
+name: Canonical Test Centre retirement checks
+on:
+  pull_request:
+    paths:
+      - 'test-centre/index.html'
+      - 'test-centre/legacy-index.html'
+      - '.github/test-retirement.cjs'
+      - '.github/workflows/retirement.yml'
+permissions:
+  contents: read
+jobs:
+  retirement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install chromium --with-deps
+      - name: Test same-origin redirects against local fixtures only
+        run: node .github/test-retirement.cjs 'test-centre/index.html' 'test-centre/legacy-index.html' '/AAKASH_REP_1/test-centre/' '4949fb3d3a3482ab609a1bf8f76612dce67933d7'
